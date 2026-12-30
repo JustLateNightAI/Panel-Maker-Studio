@@ -1,0 +1,33 @@
+name: Check Panel Maker Studio
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - if: runner.os != 'Windows'
+        run: npm run build
+      - if: runner.os == 'Windows'
+        run: npm run package:windows
+      - name: Test run.bat in a fresh folder
+        if: runner.os == 'Windows'
+        run: node --test tests/windows-launcher.test.mjs

@@ -1,0 +1,275 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* PANELMINT — panel mint dark comic studio theme. */
+
+:root {
+  color-scheme: dark;
+  --button-outline: rgba(255, 255, 255, 0.08);
+  --badge-outline: rgba(255, 255, 255, 0.06);
+  --opaque-button-border-intensity: 8;
+  --elevate-1: rgba(255, 255, 255, 0.035);
+  --elevate-2: rgba(255, 255, 255, 0.08);
+
+  /* Dark by default — this app is dark-first. */
+  --background: 240 14% 7%; /* #0f0f14 */
+  --foreground: 260 22% 92%;
+  --border: 240 15% 21%; /* #2d2d3d */
+  --card: 240 16% 12%; /* #1a1a24 */
+  --card-foreground: 260 22% 92%;
+  --card-border: 240 15% 21%;
+  --sidebar: 240 16% 10%;
+  --sidebar-foreground: 260 22% 92%;
+  --sidebar-border: 240 15% 21%;
+  --sidebar-primary: 258 40% 55%; /* #7c5cbf */
+  --sidebar-primary-foreground: 260 28% 96%;
+  --sidebar-accent: 240 15% 21%;
+  --sidebar-accent-foreground: 260 22% 92%;
+  --sidebar-ring: 258 40% 55%;
+  --popover: 240 16% 12%;
+  --popover-foreground: 260 22% 92%;
+  --popover-border: 240 15% 21%;
+  --primary: 158 62% 59%; /* #55D6A7 Panel Maker Studio accent */
+  --primary-foreground: 240 14% 7%;
+  --secondary: 240 15% 21%;
+  --secondary-foreground: 260 22% 92%;
+  --muted: 240 14% 16%;
+  --muted-foreground: 250 10% 66%;
+  --accent: 258 40% 55%; /* #7c5cbf raven-purple support accent */
+  --accent-foreground: 260 28% 96%;
+  --destructive: 348 70% 55%;
+  --destructive-foreground: 260 28% 96%;
+  --input: 240 15% 21%;
+  --ring: 158 62% 59%;
+  --chart-1: 158 62% 59%;
+  --chart-2: 258 40% 55%;
+  --chart-3: 214 54% 63%;
+  --chart-4: 315 44% 58%;
+  --chart-5: 35 72% 60%;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Shippori Mincho', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 0.375rem;
+  --shadow-2xs: 0px 1px 0px 0px hsl(0 0% 0% / 0.4);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.4);
+  --shadow-sm: 0px 1px 3px 0px hsl(0 0% 0% / 0.5);
+  --shadow: 0px 4px 12px -2px hsl(0 0% 0% / 0.6);
+  --shadow-md: 0px 8px 16px -4px hsl(0 0% 0% / 0.6);
+  --shadow-lg: 0px 14px 28px -6px hsl(0 0% 0% / 0.7);
+  --shadow-xl: 0px 24px 48px -10px hsl(0 0% 0% / 0.75);
+  --shadow-2xl: 0px 32px 64px -12px hsl(0 0% 0% / 0.8);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  /* paper grain accents */
+  --paper: 240 14% 7%;
+  --ink: 240 6% 4%;
+  --vermillion: 158 62% 59%; /* #55D6A7 Panel Maker Studio accent */
+}
+
+/* If a user toggles light mode we expose a light variant, but the app prefers dark. */
+.light {
+  color-scheme: light;
+  --background: 38 25% 96%;
+  --foreground: 240 8% 12%;
+  --border: 38 15% 80%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 8% 12%;
+  --card-border: 38 15% 85%;
+  --sidebar: 38 20% 93%;
+  --sidebar-foreground: 240 8% 12%;
+  --sidebar-border: 38 15% 80%;
+  --sidebar-primary: 158 62% 42%;
+  --sidebar-primary-foreground: 38 30% 98%;
+  --sidebar-accent: 38 15% 88%;
+  --sidebar-accent-foreground: 240 8% 12%;
+  --sidebar-ring: 158 62% 42%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 8% 12%;
+  --popover-border: 38 15% 80%;
+  --primary: 158 62% 42%;
+  --primary-foreground: 38 30% 98%;
+  --secondary: 38 18% 90%;
+  --secondary-foreground: 240 8% 12%;
+  --muted: 38 18% 90%;
+  --muted-foreground: 240 6% 45%;
+  --accent: 38 18% 88%;
+  --accent-foreground: 240 8% 12%;
+  --destructive: 158 62% 42%;
+  --destructive-foreground: 38 30% 98%;
+  --input: 38 15% 80%;
+  --ring: 158 62% 42%;
+}
+
+.dark {
+  /* same as :root (already dark) */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.55) transparent;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    background-image:
+      radial-gradient(circle at 20% 0%, hsl(158 62% 24% / 0.22), transparent 38%),
+      radial-gradient(circle at 84% 8%, hsl(258 40% 35% / 0.18), transparent 32%),
+      radial-gradient(circle at 100% 100%, hsl(240 22% 18% / 0.32), transparent 50%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.025 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-attachment: fixed;
+  }
+}
+
+@layer utilities {
+  input[type='search']::-webkit-search-cancel-button { @apply hidden; }
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+  .no-default-hover-elevate {}
+  .no-default-active-elevate {}
+
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: -1;
+  }
+  .toggle-elevate.toggle-elevated::before { background-color: var(--elevate-2); }
+  .border.toggle-elevate::before { inset: -1px; }
+
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after { background-color: var(--elevate-1); }
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after { background-color: var(--elevate-2); }
+  .border.hover-elevate::after,
+  .border.active-elevate::after,
+  .border.hover-elevate-2::after,
+  .border.active-elevate-2::after { inset: -1px; }
+
+  /* Brand utilities */
+  .text-vermillion { color: hsl(var(--vermillion)); }
+  .bg-vermillion { background-color: hsl(var(--vermillion)); }
+  .border-vermillion { border-color: hsl(var(--vermillion)); }
+
+  .font-display {
+    font-family: var(--font-serif);
+    font-feature-settings: "ss01", "ss02";
+    letter-spacing: -0.01em;
+  }
+  .font-mono { font-family: var(--font-mono); }
+
+  /* Hanko stamp logo decoration */
+  .hanko {
+    background: hsl(var(--vermillion));
+    color: hsl(var(--paper));
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1.5px hsl(var(--paper) / 0.85);
+    font-family: var(--font-serif);
+    font-weight: 700;
+  }
+
+  /* Soft inner glow for selected image */
+  .ring-selected {
+    box-shadow: 0 0 0 2px hsl(var(--vermillion)), 0 0 24px -4px hsl(var(--vermillion) / 0.6);
+  }
+}
+
+/* A narrow editor scrolls as one column. Only split it when both fit. */
+@container (max-width: 559px) {
+  .studio-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .studio-modes button {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+}
+
+@container (min-width: 680px) {
+  .studio-editors {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 40cqi, 380px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .studio-preview,
+  .studio-prompts {
+    overflow-y: auto;
+  }
+
+  .studio-prompts {
+    border-top-width: 0;
+    border-left-width: 1px;
+  }
+}
+
+/* Scroll the drawing workspace before the canvas or layer list collapses. */
+.drawing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: clamp(280px, 56dvh, 600px) clamp(260px, 40dvh, 400px);
+}
+
+@container (min-width: 660px) {
+  .drawing-grid {
+    flex: 1 0 280px;
+    min-height: 280px;
+    grid-template-columns: minmax(0, 1fr) clamp(252px, 26cqi, 320px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* On short, wide images the tools still need room for every row of buttons. */
+@media (hover: hover) {
+  .comic-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comic-panel > button,
+  .panel-tools {
+    grid-area: 1 / 1;
+  }
+
+  .panel-tools {
+    align-self: end;
+    margin-top: 2.25rem;
+    z-index: 1;
+  }
+}
+
+@media (hover: none) {
+  .panel-tools {
+    opacity: 1;
+  }
+}
