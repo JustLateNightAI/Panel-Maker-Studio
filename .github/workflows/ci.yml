@@ -1,33 +1,121 @@
-name: Check Panel Maker Studio
-
-on: [push, pull_request]
+name: Publish Panel Maker Studio v1.0.0
+on:
+  push:
+    branches: [codex/release-v1.0.0]
 
 permissions:
   contents: read
 
+env:
+  SOURCE: e837f136bb6dc02964459a07ed6605ccf0c65fdf
+  ZIP_SHA256: 3a7ac1bcb4e595eb25a15a0c7e7fddf249161bd859598668ff2c0a0e74eb3d3c
+
 jobs:
-  verify:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+  package:
+    if: github.repository == 'JustLateNightAI/Panel-Maker-Studio'
+    runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE }}
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - if: runner.os != 'Windows'
-        run: npm run build
-      - if: runner.os == 'Windows'
-        run: npm run package:windows
-      - name: Test run.bat in a fresh folder
-        if: runner.os == 'Windows'
+      - name: Extract the exact source and verified Windows x64 runtime
+        shell: pwsh
+        run: |
+          git -c core.autocrlf=false archive --format=zip --output=source.zip $env:SOURCE
+          if ($LASTEXITCODE) { throw "Source export failed" }
+          Expand-Archive source.zip -DestinationPath studio
+          $node = 'node-v22.24.0-win-x64'
+          Invoke-WebRequest "https://nodejs.org/download/release/v22.24.0/$node.zip" -OutFile node.zip
+          if ((Get-FileHash node.zip -Algorithm SHA256).Hash -ne '4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366') {
+            throw "Node.js archive checksum mismatch"
+          }
+          Expand-Archive node.zip -DestinationPath $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP $node | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Build from the locked dependencies
+        working-directory: studio
+        shell: cmd
+        run: |
+          call npm.cmd ci --include=dev --include=optional --no-audit --no-fund
+          if errorlevel 1 exit /b 1
+          call npm.cmd run package:windows
+      - name: Reproduce the tested ZIP timestamp and verify the archive
+        working-directory: studio
+        shell: pwsh
+        run: |
+          @'
+          const fs = require("node:fs");
+          const crypto = require("node:crypto");
+          const JSZip = require("jszip");
+          const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
+          (async () => {
+            const path = "releases/panel-maker-studio-windows-x64.zip";
+            const zip = await JSZip.loadAsync(fs.readFileSync(path));
+            for (const file of Object.values(zip.files)) file.date = new Date("2026-12-30T22:15:44Z");
+            const bytes = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+            console.log("Rebuilt ZIP SHA-256", digest(bytes));
+            if (digest(bytes) !== process.env.ZIP_SHA256) {
+              for (const file of Object.values(zip.files)) {
+                if (!file.dir) console.log(digest(await file.async("nodebuffer")), file.name);
+              }
+              throw new Error("The rebuilt ZIP differs from the tested copy.");
+            }
+            fs.writeFileSync(path, bytes);
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          '@ | node.exe
+      - name: Start both Windows distributions
+        working-directory: studio
         run: node --test tests/windows-launcher.test.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          path: studio/releases/panel-maker-studio-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64
+      - name: Verify the artifact and publish the release from the checked commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: JustLateNightAI/Panel-Maker-Studio
+        run: |
+          set -euo pipefail
+          zip=panel-maker-studio-windows-x64.zip
+          echo "$ZIP_SHA256  $zip" | sha256sum --check -
+          for i in {1..60}; do
+            state=$(gh api "repos/$GH_REPO/actions/runs/52853103568" --jq '.conclusion // .status')
+            if [[ "$state" == "success" ]]; then break; fi
+            if [[ "$state" != "queued" && "$state" != "in_progress" ]]; then exit 1; fi
+            sleep 10
+          done
+          test "$state" = success
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$SOURCE"
+          cat > notes.md <<'NOTES'
+          Panel Maker Studio is a local desktop web app for drawing, generating, and lettering vertical comics.
+          
+          ### Windows x64
+          
+          1. Download **panel-maker-studio-windows-x64.zip** below and choose **Extract All**.
+          2. Double-click **run.bat** in the extracted folder. Node.js is included.
+          3. Keep the command window open while you work. Press **Ctrl+C** there to stop the studio.
+          
+          You can draw, arrange panels, add lettering, and export PNGs without a GPU. Image generation requires a separate ComfyUI installation and model files.
+          
+          For Linux or a source checkout, see the [setup guide](https://github.com/JustLateNightAI/Panel-Maker-Studio/blob/v1.0.0/README.md#run-locally). To back up your workspace, stop the app and copy `data.db`, any `data.db-*` files, and the `data` folder together.
+          
+          **Windows ZIP SHA-256**
+          `3a7ac1bcb4e595eb25a15a0c7e7fddf249161bd859598668ff2c0a0e74eb3d3c`
+          NOTES
+          gh release create v1.0.0 "$zip" --target "$SOURCE" --title "Panel Maker Studio v1.0.0" --notes-file notes.md
