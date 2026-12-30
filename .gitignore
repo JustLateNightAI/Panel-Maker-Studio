@@ -1,0 +1,38 @@
+# Dependencies, builds and local releases
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+/releases/
+
+# Panel Maker saves comics, jobs, prompts, settings and artwork locally.
+/data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.safetensors
+*.ckpt
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.codex/
+.agents/
+
+# Editor, launcher and OS files
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
