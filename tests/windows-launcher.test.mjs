@@ -11,9 +11,10 @@ import JSZip from "jszip";
 
 const windows = { skip: process.platform !== "win32" };
 test("run.bat installs dependencies from source and starts the studio", windows, () => verifyLaunch(false));
+test("run.bat repairs an incomplete SQLite install", windows, () => verifyLaunch(false, true));
 test("the portable ZIP starts without installing dependencies", windows, () => verifyLaunch(true));
 
-async function verifyLaunch(portable) {
+async function verifyLaunch(portable, partial = false) {
   const scratch = mkdtempSync(join(tmpdir(), "panel-launch-"));
   const app = join(scratch, "Panel Maker Studio");
   const busy = createServer();
@@ -32,11 +33,17 @@ async function verifyLaunch(portable) {
     } else {
       // Exercise a clean extraction without copying any local database or artwork.
       for (const entry of [
-        "brand", "client", "migrations", "server", "shared", "package.json",
-        "package-lock.json", "run.bat", "tsconfig.json", "vite.config.ts",
+        "brand", "client", "migrations", "server", "shared", ".npmrc", "package.json",
+        "package-lock.json", "run.bat", "script/check-install.cjs", "tsconfig.json", "vite.config.ts",
         "postcss.config.js", "tailwind.config.ts",
       ]) {
         cpSync(entry, join(app, entry), { recursive: true });
+      }
+      if (partial) {
+        const sqlite = join(app, "node_modules", "better-sqlite3");
+        mkdirSync(sqlite, { recursive: true });
+        writeFileSync(join(app, "node_modules", ".package-lock.json"), "{}");
+        writeFileSync(join(sqlite, "package.json"), JSON.stringify({ version: "11.10.0" }));
       }
     }
     busy.listen(0, "127.0.0.1");
@@ -66,6 +73,9 @@ async function verifyLaunch(portable) {
     assert.equal((await settings.json()).comfyUrl, "http://127.0.0.1:8188");
     assert.ok(existsSync(join(app, "data.db")));
     assert.equal(existsSync(join(app, "node_modules", ".package-lock.json")), !portable);
+    const driver = join(app, "node_modules", "better-sqlite3");
+    assert.ok(existsSync(join(driver, "prebuilds", "win32-x64.node")));
+    assert.ok(!existsSync(join(driver, "build", "Release", "better_sqlite3.node")));
   } finally {
     busy.close();
     if (child?.pid && child.exitCode === null) {

@@ -15,7 +15,8 @@ test("a fresh studio accepts ComfyUI alone and filters obsolete settings from ol
   const scratch = mkdtempSync(join(tmpdir(), "panel-settings-"));
   t.after(() => {
     process.chdir(root);
-    rmSync(scratch, { recursive: true, force: true });
+    // Windows can briefly hold the directory open after SQLite closes.
+    rmSync(scratch, { recursive: true, force: true, maxRetries: 5 });
   });
   cpSync(join(root, "migrations"), join(scratch, "migrations"), { recursive: true });
   process.chdir(scratch);
@@ -53,7 +54,7 @@ test("a fresh studio accepts ComfyUI alone and filters obsolete settings from ol
     assert.equal(missing.status, 404);
     assert.match(missing.headers.get("content-type") ?? "", /application\/json/);
   } finally {
-    server.close();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
     db.$client.close();
   }
 });

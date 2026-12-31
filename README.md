@@ -10,15 +10,17 @@ Panel Maker Studio is a local web app for making vertical comics in a desktop br
 
 ### Windows
 
-**Portable Windows x64 ZIP** — Right-click `panel-maker-studio-windows-x64.zip`, choose **Extract All**, and pick a folder you can write to, such as Documents. Open the extracted folder and double-click **`run.bat`**. The ZIP includes Node.js and the app dependencies.
+**[Download Panel Maker Studio for Windows x64](https://github.com/JustLateNightAI/Panel-Maker-Studio/releases/latest/download/panel-maker-studio-windows-x64.zip)**. Choose **Extract All** and pick a new folder under Documents. Open the extracted folder and double-click **`run.bat`**. The ZIP includes Node.js, SQLite and the app dependencies.
 
-**Source ZIP or Git clone** — Install [Node.js 22.x](https://nodejs.org/download/release/latest-v22.x/) with npm. Use version 22.12 or later in the 22.x series. On most Windows PCs, choose the installer ending in `-x64.msi`. Extract the entire source ZIP or clone the repository, then double-click **`run.bat`**. The first launch needs internet access to install dependencies. Python is optional.
+**Source ZIP or Git clone** — Use [Node.js](https://nodejs.org/) 22.14 or later in the 22.x series, 24.x or 26.x with npm. Extract the full source ZIP or clone the repository, then double-click **`run.bat`**. The first launch needs internet access. SQLite comes prebuilt for Windows x64 and ARM64. You can leave Python and Visual Studio uninstalled.
+
+If an older source copy failed at `better-sqlite3@11.10.0` or asked for Visual Studio, keep your installed Node 26. Use the portable download above or update the source and run `run.bat` again. The launcher repairs incomplete dependency installs. To keep existing comics when moving to a new folder, follow the [backup instructions](#local-data-and-privacy).
 
 The studio opens in your default browser when ready. Keep the command window open while you work and press **Ctrl+C** there to stop the server. Double-click `run.bat` again to return to your workspace. To start without opening a browser, run `run.bat --no-browser` from Command Prompt.
 
 ### From a terminal on any platform
 
-Install Node.js 22.12 or later in the 22.x series with npm. Extract the source or clone the repository. From the folder containing `package.json`, run
+Use Node.js 22.14+ in the 22.x series, 24.x or 26.x with npm. If you use nvm, `nvm install` in the project folder selects the version in `.nvmrc`. From the folder containing `package.json`, run
 
 ```sh
 npm ci
@@ -83,7 +85,7 @@ The React client and Express server share one port. SQLite migrations run automa
 | `npm run package:windows` | Build `releases/panel-maker-studio-windows-x64.zip` on Windows x64 using the official Node.js distribution and its bundled license |
 | `npm start` | Run the production build with the local API and database |
 
-The tests run without a GPU or a live ComfyUI instance. If you change Node.js versions, run `npm ci` again to reinstall the native SQLite module for that version.
+The tests run without a GPU or a live ComfyUI instance. This project uses the prebuilt SQLite and esbuild binaries. Keep optional dependencies enabled and the project’s `.npmrc` alongside `package.json` so npm skips install scripts and implicit native builds.
 
 ## License
 

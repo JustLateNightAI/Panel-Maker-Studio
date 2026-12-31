@@ -15,21 +15,21 @@ if exist "runtime\node.exe" (
 
 if not exist "package-lock.json" goto :filesMissing
 if not exist "server\index.ts" goto :filesMissing
+if not exist "script\check-install.cjs" goto :filesMissing
 
 where node.exe >nul 2>&1 || goto :needNode
-node.exe -e "const [major, minor] = process.versions.node.split('.').map(Number); process.exit((major === 20 && minor >= 19) || (major === 22 && minor >= 12) || major > 22 ? 0 : 1)" || goto :needNode
 
 set "NODE_ENV=development"
 set "START_STUDIO=node.exe --import tsx server\index.ts"
-if not exist "node_modules\.package-lock.json" goto :install
-rem A copied installation or a Node.js upgrade can leave the wrong SQLite binary.
-node.exe -e "require.resolve('tsx'); require.resolve('vite'); require('better-sqlite3')(':memory:').close()" >nul 2>&1
+node.exe script\check-install.cjs
+if errorlevel 2 goto :needNode
 if not errorlevel 1 goto :launch
 
-:install
 where npm.cmd >nul 2>&1 || goto :needNode
 echo Installing Panel Maker Studio dependencies. This may take a few minutes...
-call npm.cmd ci --include=dev --include=optional --no-audit --no-fund
+call npm.cmd ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
+if errorlevel 1 goto :installError
+node.exe script\check-install.cjs
 if errorlevel 1 goto :installError
 
 :launch
@@ -40,14 +40,17 @@ popd
 exit /b 0
 
 :needNode
-echo Install Node.js 22.x ^(22.12 or newer^) with npm from
-echo https://nodejs.org/download/release/latest-v22.x/
-echo Then close this window and run run.bat again.
-goto :failed
+echo This source copy needs Node.js 22.14+, 24 or 26 with npm.
+echo Install a current LTS version from https://nodejs.org/ and reopen run.bat.
+goto :portable
 
 :installError
-echo Installation failed. Check your internet connection and Node.js version.
-echo Use Node.js 22.x ^(22.12 or newer^) with npm, then try again.
+echo Studio could not install or load its dependencies. See the error above.
+
+:portable
+echo On Windows x64 you can also download panel-maker-studio-windows-x64.zip
+echo from https://github.com/JustLateNightAI/Panel-Maker-Studio/releases/latest
+echo Extract it to a new folder and run run.bat. No Node.js or build tools needed.
 goto :failed
 
 :filesMissing

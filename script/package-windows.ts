@@ -7,6 +7,7 @@ import JSZip from "jszip";
 if (process.platform !== "win32" || process.arch !== "x64") {
   throw new Error("Build the portable ZIP with Windows x64 Node.js so the runtime and SQLite binary match.");
 }
+if (Number(process.versions.napi || 0) < 10) throw new Error("Use Node.js 22.14+ with Node-API 10 or newer.");
 new Database(":memory:").close();
 
 const zip = new JSZip();
@@ -32,9 +33,7 @@ for (const path of [
 
 // The server bundle leaves the native SQLite module and dotenv external.
 const modules = {
-  "better-sqlite3": ["lib", "build/Release/better_sqlite3.node"],
-  "bindings": ["bindings.js"],
-  "file-uri-to-path": ["index.js"],
+  "better-sqlite3": ["lib", "prebuilds/win32-x64.node"],
   "dotenv": ["config.js", "lib"],
 };
 for (const [name, paths] of Object.entries(modules)) {

@@ -35,6 +35,28 @@ def run_checked(command: list[str], cwd: Path) -> None:
     subprocess.run(command, cwd=cwd, check=True)
 
 
+def check_install(root: Path) -> int:
+    command = [node_command(), "script/check-install.cjs"]
+    status = subprocess.run(command, cwd=root).returncode
+    # An older default Node can coexist with the project's version under nvm.
+    # Only change PATH for this launcher and the processes it starts.
+    if status == 2 and os.name != "nt" and os.environ.get("NVM_DIR"):
+        versions = Path(os.environ["NVM_DIR"]) / "versions" / "node"
+        major = (root / ".nvmrc").read_text().strip()
+        candidates = [
+            p for p in versions.glob(f"v{major}.*")
+            if all(part.isdigit() for part in p.name[1:].split(".")) and (p / "bin/node").is_file()
+        ]
+        for version in sorted(candidates, key=lambda p: tuple(map(int, p.name[1:].split("."))), reverse=True):
+            bin_dir = version / "bin"
+            status = subprocess.run([str(bin_dir / "node"), command[1]], cwd=root).returncode
+            if status in (0, 1):
+                print(f"Using {version.name} from nvm for Panel Maker Studio.")
+                os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ["PATH"]
+                break
+    return status
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Launch the Panel Maker Studio comic/manga maker.")
     parser.add_argument(
@@ -50,7 +72,7 @@ def main() -> int:
     parser.add_argument(
         "--skip-install",
         action="store_true",
-        help="Skip dependency installation even if node_modules is missing.",
+        help="Skip dependency installation even if the local install is incomplete.",
     )
     args = parser.parse_args()
 
@@ -69,9 +91,16 @@ def main() -> int:
         print("node was not found. Install Node.js first: https://nodejs.org/")
         return 1
 
-    if not args.skip_install and not (root / "node_modules").exists():
-        print("node_modules not found, installing dependencies first.")
-        run_checked([npm_command(), "ci"], root)
+    status = check_install(root)
+    if status not in (0, 1):
+        print("Panel Maker Studio needs Node.js 22.14+, 24 or 26 with npm.")
+        return 1
+    if status == 1 and not args.skip_install:
+        print("Installing Panel Maker Studio dependencies.")
+        run_checked([npm_command(), "ci", "--ignore-scripts", "--include=dev", "--include=optional"], root)
+        if check_install(root) != 0:
+            print("Studio could not load its dependencies. Check your Node.js installation.")
+            return 1
 
     if args.prod:
         run_checked([npm_command(), "run", "build"], root)

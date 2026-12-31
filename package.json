@@ -1,10 +1,10 @@
 {
   "name": "panel-maker-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Local comic panel editor with layered drawing, lettering and ComfyUI image generation.",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^22.14.0 || >=23.6.0"
   },
   "license": "MIT",
   "type": "module",
@@ -47,7 +47,7 @@
     "@radix-ui/react-toggle-group": "^1.1.3",
     "@radix-ui/react-tooltip": "^1.2.0",
     "@tanstack/react-query": "^5.60.5",
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "13.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

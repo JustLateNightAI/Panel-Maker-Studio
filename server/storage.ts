@@ -8,6 +8,11 @@ import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
+// Loading the native SQLite binding on older Node versions can terminate the
+// process before JavaScript gets a chance to report the incompatible runtime.
+if (Number(process.versions.napi || 0) < 10) {
+  throw new Error("Panel Maker Studio needs Node-API 10. Use Node.js 22.14+, 24 or 26, or run 'nvm use' in the project folder.");
+}
 const sqlite = new Database("data.db");
 sqlite.pragma("journal_mode = WAL");
 
